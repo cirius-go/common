@@ -114,7 +114,7 @@ func New(output io.Writer, format Format, level Level) *Logger {
 		output: output,
 		format: format,
 		level:  level,
-		inner:  NewSlogLogger(os.Stdout, format, level),
+		inner:  NewSlogLogger(output, format, level),
 	}
 	return l
 }
