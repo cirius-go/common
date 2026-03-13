@@ -38,12 +38,10 @@ var _ gormlogger.Writer = (*logWriter)(nil)
 
 // Config holds configuration for GormLogger.
 type Config struct {
-	Silent                    bool
-	Logger                    common.Logger
-	SlowThreshold             time.Duration
-	IgnoreRecordNotFoundError bool
-	Colorful                  bool
-	ParameterizedQueries      bool
+	Silent               bool          `env:"SILIENT"`
+	Logger               common.Logger `env:"-"`
+	SlowThreshold        int           `env:"SLOW_THRESHOLD"`
+	ParameterizedQueries bool          `env:"PARAMETERIZED_QUERIES"`
 }
 
 // New creates a new GormLogger instance.
@@ -55,14 +53,13 @@ func New(cfg Config) gormlogger.Interface {
 		silent: cfg.Silent,
 		inner:  cfg.Logger,
 	}
-	if cfg.SlowThreshold == 0 {
-		cfg.SlowThreshold = 200 * time.Millisecond
+	if cfg.SlowThreshold <= 0 {
+		cfg.SlowThreshold = 200
 	}
 	return gormlogger.New(lw, gormlogger.Config{
-		SlowThreshold:             cfg.SlowThreshold, // default 200ms
-		LogLevel:                  convertLogLevel(cfg.Logger.LogLevel()),
-		Colorful:                  cfg.Colorful,
-		IgnoreRecordNotFoundError: cfg.IgnoreRecordNotFoundError,
-		ParameterizedQueries:      cfg.ParameterizedQueries,
+		SlowThreshold:        time.Duration(cfg.SlowThreshold) * time.Millisecond,
+		LogLevel:             convertLogLevel(cfg.Logger.LogLevel()),
+		Colorful:             false,
+		ParameterizedQueries: cfg.ParameterizedQueries,
 	})
 }

@@ -3,7 +3,10 @@ package common
 import (
 	"context"
 	"io/fs"
+	"strings"
 	"text/template"
+
+	"github.com/go-playground/validator/v10"
 )
 
 // Logger defines the contract for a logging mechanism.
@@ -55,10 +58,35 @@ type I18n interface {
 	LoadMessageFile(fsys fs.FS, path ...string) error
 }
 
+// ValidatorError represents the error type for validation errors.
+type ValidatorErrors[T error] []T
+
+// Error implements error.
+func (ve ValidatorErrors[T]) Error() string {
+	sb := strings.Builder{}
+	for _, err := range ve {
+		sb.WriteString(err.Error())
+		sb.WriteString("\n")
+	}
+	return sb.String()
+}
+
 // Validator defines the contract for data validation mechanisms.
-type Validator interface {
+type Validator[T error] interface {
 	// Struct validates the given struct based on defined tags.
-	Struct(s any) error
+	Struct(s any) ValidatorErrors[T]
 	// Var validates a variable against the provided tag.
-	Var(s any, tag string) error
+	Var(s any, tag string) ValidatorErrors[T]
+	// RegisterValidation registers a custom validation function for a specific tag.
+	RegisterValidation(tag string, fn validator.Func, callValidationEvenIfNull ...bool) error
+}
+
+// Error represents a generic error interface that can be used across
+// the application.
+type Error[E error] interface {
+	error
+	WithInternal(err error) E
+	WithDetails(details ...error) E
+	Unwrap() error
+	Is(target error) bool
 }

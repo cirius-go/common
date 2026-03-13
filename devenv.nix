@@ -16,6 +16,8 @@ in {
     echo  "Golang Development Environment"
     git   --version
     go    version.
+
+    go mod tidy
   '';
 
   # https://devenv.sh/basics/
